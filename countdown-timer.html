@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Offer Expires Soon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #171717;
+      --surface: #262626;
+      --border: #333;
+      --accent: #ec3434;
+      --accent-dim: rgba(236,52,52,0.08);
+      --text: #FFFFFF;
+      --text-soft: #f0f0f0;
+      --muted: #666;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    /* Ambient glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(236,52,52,0.1) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.1s;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 2.8rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.3s;
+    }
+
+    /* Timer card */
+    .timer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.4rem 2rem;
+      position: relative;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.4s;
+    }
+
+    .timer-card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 16px;
+      padding: 1px;
+      background: linear-gradient(135deg, var(--accent), transparent 60%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .digits-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 90px;
+    }
+
+    .digit {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 6.5rem);
+      line-height: 1;
+      color: var(--text);
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .unit-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    .sep {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 6.5rem);
+      line-height: 1;
+      color: var(--border);
+      padding-top: 0;
+      user-select: none;
+    }
+
+    /* Flash animation on tick */
+    @keyframes flash {
+      0%   { color: var(--accent); }
+      100% { color: var(--text); }
+    }
+
+    .digit.tick {
+      animation: flash 0.4s ease;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-top: 1.8rem;
+      background: var(--border);
+      border-radius: 100px;
+      height: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 100px;
+      transition: width 1s linear;
+      width: 100%;
+    }
+
+    /* CTA */
+    .cta-wrap {
+      margin-top: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.6s;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      padding: 0.9rem 2.4rem;
+      border-radius: 100px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(236,52,52,0.35);
+    }
+
+    .fine-print {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 1rem;
+    }
+
+    /* Expired state */
+    .expired-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .expired-overlay.show {
+      display: flex;
+    }
+
+    .expired-icon {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .expired-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .expired-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <p class="eyebrow">⚡ Limited Time Offer</p>
+    <h1>Your Offer Expires In</h1>
+    <p class="subtitle">This deal is reserved for you — don't let it slip away.</p>
+
+    <div class="timer-card" id="timer-card">
+      <!-- Live countdown -->
+      <div id="countdown-display">
+        <div class="digits-row">
+          <div class="unit">
+            <span class="digit" id="d-hours">01</span>
+            <span class="unit-label">Hours</span>
+          </div>
+          <span class="sep">:</span>
+          <div class="unit">
+            <span class="digit" id="d-mins">00</span>
+            <span class="unit-label">Minutes</span>
+          </div>
+          <span class="sep">:</span>
+          <div class="unit">
+            <span class="digit" id="d-secs">00</span>
+            <span class="unit-label">Seconds</span>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- Expired state -->
+      <div class="expired-overlay" id="expired-display">
+        <div class="expired-icon">⏰</div>
+        <div class="expired-title">Offer Expired</div>
+        <p class="expired-sub">This deal is no longer available.</p>
+      </div>
+    </div>
+
+    <div class="cta-wrap" id="cta-wrap">
+      <a href="YOUR_OFFER_URL_HERE" class="cta-btn" id="cta-btn">Claim Your Offer →</a>
+      <p class="fine-print">Timer starts when you open this page. One use per recipient.</p>
+    </div>
+  </div>
+
+  <script>
+    const DURATION_MS = 60 * 60 * 1000; // 1 hour
+
+    // Use a session key from URL params, or generate one per browser session
+    const params = new URLSearchParams(window.location.search);
+    let key = params.get('t'); // e.g. ?t=RECIPIENT_ID
+    if (!key) key = 'default';
+
+    const storageKey = 'offer_start_' + key;
+
+    // Record start time on first visit
+    let startTime = localStorage.getItem(storageKey);
+    if (!startTime) {
+      startTime = Date.now().toString();
+      localStorage.setItem(storageKey, startTime);
+    }
+    startTime = parseInt(startTime, 10);
+
+    const endTime = startTime + DURATION_MS;
+
+    const hoursEl  = document.getElementById('d-hours');
+    const minsEl   = document.getElementById('d-mins');
+    const secsEl   = document.getElementById('d-secs');
+    const barEl    = document.getElementById('progress-bar');
+    const countdownDisplay = document.getElementById('countdown-display');
+    const expiredDisplay   = document.getElementById('expired-display');
+    const ctaBtn   = document.getElementById('cta-btn');
+
+    let lastSec = -1;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function flashEl(el) {
+      el.classList.remove('tick');
+      void el.offsetWidth; // reflow
+      el.classList.add('tick');
+    }
+
+    function tick() {
+      const now = Date.now();
+      const remaining = endTime - now;
+
+      if (remaining <= 0) {
+        // Expired
+        hoursEl.textContent = '00';
+        minsEl.textContent  = '00';
+        secsEl.textContent  = '00';
+        barEl.style.width   = '0%';
+        countdownDisplay.style.display = 'none';
+        expiredDisplay.classList.add('show');
+        ctaBtn.style.opacity      = '0.35';
+        ctaBtn.style.pointerEvents = 'none';
+        ctaBtn.textContent = 'Offer Expired';
+        return;
+      }
+
+      const totalSec = Math.floor(remaining / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+
+      if (s !== lastSec) {
+        if (lastSec !== -1) flashEl(secsEl);
+        lastSec = s;
+      }
+
+      hoursEl.textContent = pad(h);
+      minsEl.textContent  = pad(m);
+      secsEl.textContent  = pad(s);
+
+      // Progress bar: shrinks from 100% → 0%
+      const pct = (remaining / DURATION_MS) * 100;
+      barEl.style.width = pct + '%';
+
+      requestAnimationFrame(tick);
+    }
+
+    tick();
+  </script>
+</body>
+</html>
